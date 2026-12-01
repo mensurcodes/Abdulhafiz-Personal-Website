@@ -12,7 +12,7 @@
 <meta property="og:description" content="Computer engineering student at Georgia Tech working in digital design, verification, and embedded systems.">
 <meta property="og:image" content="https://abdulhafizmuzyin.com/preview.jpg">
 <meta property="og:url" content="https://abdulhafizmuzyin.com">
-<meta name="twitter:card" content="summary">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&display=swap" rel="stylesheet">
@@ -123,6 +123,26 @@ h2{font-stretch:125%;font-weight:800;font-size:clamp(2rem,4.5vw,3.2rem);line-hei
 .proj .kind{font-weight:700;color:var(--c)}
 .proj .when{color:var(--muted);font-size:.95rem}
 .proj .logo{width:4.5rem;height:4.5rem;object-fit:contain;background:#fff;border:1px solid var(--rule);margin-top:.4rem}
+.states{max-width:var(--measure);border-top:1px solid var(--rule);margin:.5rem 0 1rem}
+.states div{display:grid;grid-template-columns:minmax(0,13rem) minmax(0,1fr);gap:1rem;padding:.6rem 0;border-bottom:1px solid var(--rule)}
+.states dt{font-weight:700;font-size:.92rem;overflow-wrap:anywhere}
+.states dd{font-size:.97rem}
+.next{max-width:var(--measure);padding-left:1.4rem;margin-bottom:1rem}
+.proj .next{list-style:decimal}
+.proj .next li{margin-bottom:.45rem;padding-left:.3rem}
+.proj .next li::before{display:none}
+.proj .next li::marker{color:var(--hw);font-weight:700}
+.proj code{font-size:.9em;background:var(--sheet);border:1px solid var(--rule);padding:0 .3rem}
+.slot{max-width:var(--measure);margin:1rem 0 1.5rem}
+.slot-box{aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;border:2px dashed var(--rule);background:repeating-linear-gradient(135deg,transparent 0 10px,rgba(91,63,208,.05) 10px 20px);color:var(--muted);font-weight:600}
+.slot img{width:100%;border:1px solid var(--rule);background:#fff}
+.slot figcaption{color:var(--muted);font-size:.9rem;margin-top:.4rem}
+@media (max-width:860px){.states div{grid-template-columns:minmax(0,1fr);gap:.2rem}}
+.code{max-width:var(--measure);margin:0 0 1.5rem;border:1px solid var(--rule);background:var(--sheet)}
+.code summary{cursor:pointer;font-weight:650;padding:.7rem .9rem}
+.code pre{margin:0;padding:1rem;max-height:28rem;overflow:auto;background:#151A29;color:#E7EAF0;font-size:.82rem;line-height:1.5}
+.code pre code{background:none;border:0;padding:0;color:inherit;font-size:inherit}
+.code p{padding:.6rem .9rem}
 .proj h4{font-stretch:112%;font-weight:700;font-size:1.15rem;margin:1.4rem 0 .45rem}
 .pending{color:var(--muted);font-size:.95rem;border-left:3px solid var(--c);padding-left:.75rem}
 .proj h3{font-stretch:112%;font-weight:750;font-size:1.65rem;line-height:1.15;letter-spacing:-.015em;margin-bottom:.75rem}
@@ -283,25 +303,172 @@ footer{margin-top:5rem;padding:2rem 0;border-top:1px solid var(--rule);color:var
         <span class="bar hatch"></span>
         <span class="kind">Hardware</span>
         <span class="when">Fall 2026, in progress</span>
-        <span class="when">ECE 1100 Discovery Project</span>
+        <span class="when">ECE 1100 Discovery Project, Georgia Tech</span>
       </div>
       <div class="body">
-        <h3>FPGA digital lock</h3>
-        <p>A password-protected digital lock built on an Intel DE10-Standard FPGA board. You enter a code with the board's switches and push buttons, and LEDs show whether the lock is locked or unlocked. I chose this as my ECE 1100 Discovery Project to learn FPGA programming, digital logic, and finite-state machine design by building something I could hold and test.</p>
+        <h3>FPGA digital password lock</h3>
 
-        <h4>The problem</h4>
-        <p>Locks are everywhere: doors, safes, lockers, and the access panels on buildings. Most electronic locks run on a microcontroller, where software reads the keypad and decides what to do. I wanted to understand how the same behavior can be built directly in hardware, with no processor and no program running line by line. An FPGA lets me describe the lock as digital logic, so every input is checked by circuits that react on each clock cycle. The question I set out to answer was simple: can I design a lock whose entire behavior lives in a finite-state machine, and make it reliable enough to trust?</p>
+        <h4>Overview</h4>
+        <p>For my ECE 1100 Discovery Project, I'm building a digital password lock on an FPGA. The lock is a finite state machine (FSM) written in Verilog for the Intel DE10-Standard board, which has a Cyclone V FPGA. It uses only what's already on the board: switches to set each digit, push buttons to enter digits and reset, and LEDs to show the result. There's no external hardware. I chose it to learn FPGA programming, digital logic, and FSM design by building something I can actually test on a board. The project is still in progress: the design works in simulation, and the next big step is getting it running on the real board.</p>
 
-        <h4>The process</h4>
-        <p>I started by drawing the lock as a state diagram before writing any code. Each state stands for how much of the code has been entered correctly so far. A correct input moves the machine forward one state, a wrong input sends it back to the start, and reaching the final state unlocks the lock. A reset button returns everything to the locked state at any time.</p>
-        <p>Next I wrote the design in SystemVerilog in Intel Quartus Prime. I split it into sequential logic, which stores the current state on each clock edge, and combinational logic, which decides the next state from the current state and the inputs. I mapped the inputs and outputs to the board: the switches and push buttons for entering the code and resetting, and the LEDs for showing locked or unlocked.</p>
-        <p>To check the design, I simulated it before loading it onto the board. I tested the correct code, wrong codes, a wrong entry partway through a correct sequence, and resets in the middle of entry. After simulation, I programmed the FPGA and repeated the same tests by hand on the real hardware.</p>
+        <h4>How it works</h4>
+        <p>You enter a 4-digit code one digit at a time. For each digit, you set its value in binary on switches SW[3:0], then press KEY[1] to enter it. The correct code is 1-9-9-7.</p>
+        <ul>
+          <li><b>Unlocked.</b> If all four digits are right, LEDR[0] lights up.</li>
+          <li><b>Wrong code.</b> If any digit is wrong, LEDR[1] lights up, but only after all four digits are entered.</li>
+          <li><b>Reset.</b> Pressing KEY[0] at any time puts the lock back in its locked start state.</li>
+        </ul>
+        <p>Waiting until the end to show "wrong" was a deliberate choice. If the lock rejected a bad digit right away, someone could find the code one digit at a time, trying values until each digit is accepted. By collecting all four digits first, the lock gives away nothing about which digit was wrong, so the whole code has to be guessed at once.</p>
 
-        <h4>The outcome</h4>
-        <p>The project is still in progress. So far I have a working state diagram, a SystemVerilog design, and tests for valid and invalid code sequences and for reset behavior, both in simulation and on the board. The biggest lesson has been how much planning matters in hardware: once the state diagram was right, the code followed from it, and most of my bugs came from cases I had not drawn yet. Next, I plan to make the code changeable instead of fixed, add a lockout after too many wrong attempts, and record a demo video of the lock running on the board for the Discovery Project Showcase.</p>
+        <h4>FSM design</h4>
+        <p>I designed the lock as a 9-state machine. The key idea is two parallel paths: one for "everything so far is correct" and one for "something was already wrong, keep collecting digits."</p>
+        <dl class="states">
+          <div><dt>PASS</dt><dd>Start state. Waiting for the first digit, which should be 1.</dd></div>
+          <div><dt>MORE3_OK, MORE2_OK, MORE1_OK</dt><dd>Every digit so far was correct. These expect 9, 9, and 7, and the name says how many digits are left.</dd></div>
+          <div><dt>MORE3_BAD, MORE2_BAD, MORE1_BAD</dt><dd>A wrong digit was entered, but the lock is still collecting the rest so it doesn't reveal the mistake.</dd></div>
+          <div><dt>CORRECT</dt><dd>Unlocked. LEDR[0] is on.</dd></div>
+          <div><dt>INCORRECT</dt><dd>Wrong code. LEDR[1] is on.</dd></div>
+        </dl>
+        <p>The transitions follow a simple rule. An OK state moves to the next OK state if the digit matches, and to the matching BAD state if it doesn't. A BAD state always moves to the next BAD state, no matter what digit comes in. The fourth digit leads to CORRECT or INCORRECT, and reset sends any state back to PASS. The outputs depend only on the current state, which makes this a Moore machine.</p>
+        <figure class="slot" id="fig-state-diagram">
+          <a href="FSM_Sketch.jpg" target="_blank" rel="noopener"><img src="FSM_Sketch.jpg" alt="My hand-drawn state diagram of the 9-state lock FSM, with outputs written in each state" loading="lazy"></a>
+          <figcaption>My first design, drawn on paper: each state lists its outputs, and both end states stay put until reset.</figcaption>
+        </figure>
+        <figure class="slot">
+          <a href="FSM_State_Diagram.png" target="_blank" rel="noopener"><img src="FSM_State_Diagram.png" alt="Clean state diagram of the lock FSM: an OK path on top and a BAD path below, ending in CORRECT or INCORRECT" loading="lazy"></a>
+          <figcaption>The same FSM redrawn: blue states mean every digit so far was right, red states mean a mistake was already made.</figcaption>
+        </figure>
+        <details class="code">
+          <summary>See the Verilog for the FSM (lock_fsm.v)</summary>
+          <pre><code>module lock_fsm(
+input wire clk,
+input wire rst,
+input wire ent,
+input wire[3:0] digit,
+output wire unlocked,
+output wire wrong
+);
 
-        <div class="tools"><span>SystemVerilog</span><span>Intel DE10-Standard</span><span>Quartus Prime</span><span>Finite-state machines</span><span>Simulation</span></div>
-        <p class="pending">Photos and a demo video of the lock running on the board are coming soon.</p>
+localparam PASS = 4&#x27;d0;
+localparam MORE3_OK = 4&#x27;d1;
+localparam MORE3_BAD = 4&#x27;d2;
+localparam MORE2_OK = 4&#x27;d3;
+localparam MORE2_BAD = 4&#x27;d4;
+localparam MORE1_OK = 4&#x27;d5;
+localparam MORE1_BAD = 4&#x27;d6;
+localparam CORRECT = 4&#x27;d7;
+localparam INCORRECT = 4&#x27;d8;
+
+reg[3:0] state;
+//current state (the flip flops)
+
+reg[3:0] next_state;
+//clock tick
+//where we go on the next clock tick
+
+always @(posedge clk) begin
+    if (rst)
+        state &lt;= PASS;
+    else
+        state &lt;= next_state;
+end
+
+always @(*) begin
+next_state = state;
+
+case(state)
+
+PASS:
+if(ent) begin
+if(digit == 4&#x27;d1)
+next_state = MORE3_OK;
+else next_state = MORE3_BAD;
+end
+
+
+MORE3_OK:
+if(ent) begin
+if(digit == 4&#x27;d9)
+next_state = MORE2_OK;
+else next_state = MORE2_BAD;
+end
+
+
+MORE3_BAD:
+if(ent) begin
+next_state = MORE2_BAD;
+end
+
+MORE2_OK:  
+if(ent) begin
+if(digit == 4&#x27;d9)
+next_state = MORE1_OK;
+else next_state = MORE1_BAD;
+end
+
+MORE2_BAD:
+if(ent) begin
+next_state = MORE1_BAD;
+end
+
+MORE1_OK:
+if(ent) begin
+if(digit == 4&#x27;d7)
+next_state = CORRECT;
+else next_state = INCORRECT;
+end
+
+MORE1_BAD:   
+if(ent) begin
+next_state = INCORRECT;
+end
+
+CORRECT, INCORRECT: next_state = state;  
+// stay until reset
+
+default: 
+next_state = PASS;
+endcase
+
+end
+
+assign unlocked = (state == CORRECT);
+assign wrong = (state == INCORRECT);
+endmodule</code></pre>
+          <p><a class="ext" href="lock_fsm.v" download>Download lock_fsm.v</a></p>
+        </details>
+
+        <h4>Progress so far</h4>
+        <ul>
+          <li>Designed the FSM on paper: the states, the transitions, and the output for each state.</li>
+          <li>Wrote the FSM in Verilog (<code>lock_fsm.v</code>).</li>
+          <li>Wrote a testbench (<code>tb_lock_fsm.v</code>) with a <code>press()</code> task that simulates pressing the enter button, so each test reads like a person typing in a code.</li>
+          <li>Simulated the design with Icarus Verilog on my Mac. Test 1 passes: entering 1997 unlocks the lock.</li>
+        </ul>
+        <figure class="slot" id="fig-simulation">
+          <a href="FSM_Simulation.png" target="_blank" rel="noopener"><img src="FSM_Simulation.png" alt="Terminal output from Icarus Verilog: Code 1997: unlocked=1 wrong=0" loading="lazy"></a>
+          <figcaption>Test 1 in Icarus Verilog: after entering 1997, the lock reports unlocked=1 and wrong=0.</figcaption>
+        </figure>
+
+        <h4>What I learned</h4>
+        <ul>
+          <li><b>FSM design.</b> How to break a problem into states, transitions, and outputs that depend on the state, and why planning it on paper first saves time in code.</li>
+          <li><b>Verilog and verification.</b> How to write sequential logic in Verilog, and how to check a design with a testbench before it ever touches hardware.</li>
+          <li><b>A terminal workflow.</b> Editing in nano, compiling with iverilog, and running simulations with vvp.</li>
+          <li><b>Real buttons are messy.</b> A mechanical push button "bounces" and isn't synchronized to the FPGA clock, so it has to be synchronized and debounced or one press can count as several.</li>
+          <li><b>Working around tools.</b> Intel Quartus doesn't run on Apple Silicon Macs, so I simulate on my Mac and do the board work on a lab PC.</li>
+        </ul>
+
+        <h4>Next steps</h4>
+        <ol class="next">
+          <li>Run Test 2: a wrong code (1597) should turn on the wrong-code LED.</li>
+          <li>Build a button-conditioning module with a synchronizer and a debouncer.</li>
+          <li>Write the top-level module and the pin assignments for the board.</li>
+          <li>Compile in Quartus Prime, program the DE10-Standard, and test on the real board.</li>
+          <li>Optional: show the lock status on the seven-segment display.</li>
+        </ol>
+
+        <div class="tools"><span>Verilog</span><span>Icarus Verilog</span><span>Intel Quartus Prime</span><span>Intel DE10-Standard (Cyclone V)</span></div>
       </div>
     </article>
 
