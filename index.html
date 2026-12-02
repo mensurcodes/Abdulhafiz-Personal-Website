@@ -311,6 +311,11 @@ footer{margin-top:5rem;padding:2rem 0;border-top:1px solid var(--rule);color:var
         <h4>Overview</h4>
         <p>For my ECE 1100 Discovery Project, I'm building a digital password lock on an FPGA. The lock is a finite state machine (FSM) written in Verilog for the Intel DE10-Standard board, which has a Cyclone V FPGA. It uses only what's already on the board: switches to set each digit, push buttons to enter digits and reset, and LEDs to show the result. There's no external hardware. I chose it to learn FPGA programming, digital logic, and FSM design by building something I can actually test on a board. The project is still in progress: the design works in simulation, and the next big step is getting it running on the real board.</p>
 
+        <figure class="slot" id="fig-board">
+          <a href="FPGA_Board.jpg" target="_blank" rel="noopener"><img src="FPGA_Board.jpg" alt="My Intel DE10-Standard FPGA board, with the switches, push buttons, and LEDs along the bottom edge" loading="lazy"></a>
+          <figcaption>My DE10-Standard board. The switches, push buttons, and LEDs along the bottom edge are the lock's entire interface.</figcaption>
+        </figure>
+
         <h4>How it works</h4>
         <p>You enter a 4-digit code one digit at a time. For each digit, you set its value in binary on switches SW[3:0], then press KEY[1] to enter it. The correct code is 1-9-9-7.</p>
         <ul>
@@ -450,6 +455,13 @@ endmodule</code></pre>
           <figcaption>Test 1 in Icarus Verilog: after entering 1997, the lock reports unlocked=1 and wrong=0.</figcaption>
         </figure>
 
+        <h4>Successes and roadblocks</h4>
+        <ul>
+          <li><b>Success: the design worked in simulation.</b> Because I planned the FSM on paper first, the Verilog followed the diagram almost line for line, and Test 1 passed.</li>
+          <li><b>Roadblock: Quartus doesn't run on my Mac.</b> Intel Quartus, the tool that programs the board, doesn't support Apple Silicon. Instead of stopping, I split my workflow: I simulate on my Mac with Icarus Verilog and do the board work on a lab PC. This is also the main reason the board testing isn't done yet.</li>
+          <li><b>Roadblock: a "passing" result that wasn't real.</b> At one point my compile failed because the simulator couldn't find my design file, but it still printed a passing result from an old build. Now I delete the old build and recompile every time, so I know the result comes from my current code.</li>
+        </ul>
+
         <h4>What I learned</h4>
         <ul>
           <li><b>FSM design.</b> How to break a problem into states, transitions, and outputs that depend on the state, and why planning it on paper first saves time in code.</li>
@@ -467,6 +479,9 @@ endmodule</code></pre>
           <li>Compile in Quartus Prime, program the DE10-Standard, and test on the real board.</li>
           <li>Optional: show the lock status on the seven-segment display.</li>
         </ol>
+
+        <h4>Final thoughts</h4>
+        <p>This project made me more sure about my threads, Computing Hardware &amp; Emerging Architectures and Systems &amp; Architecture. It was the first time I designed a circuit myself, wrote a testbench for it, and watched it pass, and the verification part showed me why testing a design before hardware matters so much. That lines up with my goal of becoming a digital design and verification engineer. I plan to keep going after the semester ends: finish the button debouncer, get the lock running on the real DE10-Standard board, and add the seven-segment display.</p>
 
         <div class="tools"><span>Verilog</span><span>Icarus Verilog</span><span>Intel Quartus Prime</span><span>Intel DE10-Standard (Cyclone V)</span></div>
       </div>
